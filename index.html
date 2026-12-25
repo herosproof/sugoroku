@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="google" content="notranslate">
 <script src="/icons/icons.js?v=2"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
    <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="favicon.png">
 <title>Hero's Proof — 勇者の証</title>
@@ -1199,6 +1199,9 @@ hr.dash {
   color: var(--text-soft); letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+/* touch sizes: every control at least 44px (fingers on school tablets) */
+html{touch-action:manipulation;}
+.reset-btn{min-height:44px;}
 </style>
 </head>
 <body>
@@ -1209,7 +1212,7 @@ hr.dash {
 <div class="app">
 
   <!-- HEADER -->
-  <a href="https://herosproof.github.io" class="header" style="text-decoration:none;display:block;" onclick="return confirm('Go to Home? This will reset the game.\nホームに戻りますか？ゲームがリセットされます。')">
+  <a href="https://herosproof.com/" class="header" style="text-decoration:none;display:block;" onclick="return confirm('Go to Home? This will reset the game.\nホームに戻りますか？ゲームがリセットされます。')">
     <img src="logo.png" alt="Hero's Proof" class="logo-img"
          onload="document.getElementById('header-text').style.display='none';"
          onerror="this.style.display='none';">
@@ -2406,7 +2409,7 @@ function confirmReset(){ if(confirm('Reset the game? / ゲームをリセット�
 function confirmGoHome(){
   if(confirm('Go to Home? This will reset the game.\nホームに戻りますか？ゲームがリセットされます。')){
     resetAll();
-    window.location.href='https://herosproof.github.io';
+    window.location.href='https://herosproof.com/';
   }
 }
 function resetAll(){
