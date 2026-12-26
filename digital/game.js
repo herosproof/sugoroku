@@ -4,17 +4,20 @@ const PATH=[['S',162,918],['Q',147,719],['S',145,520],['E',143,322],['Q',144,125
 ['Q',1510,1219],['E',1304,1224],['S',1101,1220],['Q',894,1221],['E',686,1220],['S',567,1023],['Q',513,825],['S',509,625],['Q',515,421],['E',721,415],['B',960,420,'mountain'],
 ['E',1194,418],['S',1390,419],['Q',1586,420],['S',1782,421],['E',1978,422],['Q',1985,625],['S',1980,833],['Q',1781,837],['E',1580,841],['Q',1382,841],['B',1130,780,'sky']];
 const GOAL=PATH.length,START=[330,1190],END=[815,770];
-const COLORS=['#e0483e','#2f7fe0','#37a34a','#f08a1c','#b04fd0','#1fa8a8'],FACES=[37,42,38,50,29,52,51,54,36,41,47,45,17,44,34,48];
+const COLORS=['#e0483e','#2f7fe0','#37a34a','#f08a1c','#b04fd0','#1fa8a8'],HEROES={100:['hero-girl','Hero girl'],101:['hero-boy','Hero boy']},START_SHARDS=3,FACES=[100,101,37,42,38,29,52,51,54,41,47,45,17,44,34,48];
 const BCOL={castle:'#d9a514',forest:'#3f8a38',mountain:'#c83030',sky:'#2858b8'};
 const rnd=n=>Math.floor(Math.random()*n),shuffle=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a},wait=ms=>new Promise(r=>setTimeout(r,ms));
 let SPEED=1; /* the test script sets this to 0 */
 let S=store.get('game'),undo=[],busy=false,sound=store.get('sound')!==false;
-const opt=Object.assign({deck:'easy',diff:'easy',mode:'short',set:'',real:{},players:[{name:'',face:37},{name:'',face:42},{name:'',face:38},{name:'',face:50}]},store.get('opt')||{});
+const opt=Object.assign({deck:'easy',diff:'easy',mode:'short',set:'',real:{},players:[100,101,37,42].map(face=>({name:'',face}))},store.get('opt')||{});
+/* devices that saved the first line-up (no hero portraits yet) get the new one */
+if(opt.players.every(p=>!p.name)&&opt.players.map(p=>p.face).join()==='37,42,38,50')opt.players.forEach((p,i)=>p.face=[100,101,37,42][i]);
+opt.players.forEach(p=>{if(!FACES.includes(p.face))p.face=FACES.find(f=>!opt.players.some(q=>q.face===f))});
 const hasGame=()=>!!(S&&S.v===1&&!S.over);
 const save=()=>store.set('game',S);
 const real=k=>!!(S.real&&S.real[k]); /* is this part on the table instead of the screen? */
 let viewP=null,viewD=0; /* whose cards the tray shows, and hand or helped */
-function face(i){const [mx,my]=CARDS[i].m,b=.46,w=1/b,cx=mx+.05,cy=(my/81.6-.075),h=b*425/680;return `background-image:url(${cardImg(i)});background-size:${w*100}% auto;background-position:${Math.max(0,Math.min(1,(cx-b/2)/(1-b)))*100}% ${Math.max(0,Math.min(1,(cy-h/2)/(1-h)))*100}%`}
+function face(i){if(HEROES[i])return `background-image:url(img/${HEROES[i][0]}.jpg);background-size:cover;background-position:center`;const [mx,my]=CARDS[i].m,b=.46,w=1/b,cx=mx+.05,cy=(my/81.6-.075),h=b*425/680;return `background-image:url(${cardImg(i)});background-size:${w*100}% auto;background-position:${Math.max(0,Math.min(1,(cx-b/2)/(1-b)))*100}% ${Math.max(0,Math.min(1,(cy-h/2)/(1-h)))*100}%`}
 const faceHtml=p=>`<span class="face" style="${face(p.face)};--c:${p.c}"></span>`;
 const GEM='<img src="img/tile-shard.png" alt="shards">',CUP='<svg viewBox="0 0 24 24" role="img" aria-label="points"><path d="M6 2h12v7a6 6 0 0 1-12 0Z" fill="#f2b51d" stroke="#8a5a00" stroke-width="1.3"/><path d="M6 4H2.5c0 4 1.5 6 4 6.3M18 4h3.5c0 4-1.5 6-4 6.3" fill="none" stroke="#8a5a00" stroke-width="1.5"/><path d="M10.5 15h3v4h-3zM7 19h10v3H7z" fill="#c98a0c"/></svg>';
 
@@ -36,7 +39,7 @@ function drawSetup(){store.set('opt',opt);
   $('setsel').innerHTML='<option value="">Original 56 cards / もとの56枚</option>'+sets.filter(s=>setIds(s).length).map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join('');$('setsel').value=opt.set}
 $('plist').oninput=e=>{opt.players[e.target.dataset.n].name=e.target.value;store.set('opt',opt)};
 $('plist').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){opt.players.splice(+b.dataset.x,1);drawSetup()}
-  if(b.dataset.f){const i=+b.dataset.f,m=modal(`<h2>Choose a character <small>キャラクターをえらぼう</small></h2><div class="faces">${FACES.map(f=>`<button class="face" data-c="${f}" aria-label="${CARDS[f].n}" ${opt.players.some((p,k)=>k!==i&&p.face===f)?'disabled':''} style="${face(f)};--c:${COLORS[i]}"></button>`).join('')}</div><button id="m-x">Close <small>とじる</small></button>`);$('m-x').onclick=closeModal;m.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{opt.players[i].face=+x.dataset.c;closeModal();drawSetup()})}};
+  if(b.dataset.f){const i=+b.dataset.f,m=modal(`<h2>Choose a character <small>キャラクターをえらぼう</small></h2><div class="faces">${FACES.map(f=>`<button class="face" data-c="${f}" aria-label="${HEROES[f]?HEROES[f][1]:CARDS[f].n}" ${opt.players.some((p,k)=>k!==i&&p.face===f)?'disabled':''} style="${face(f)};--c:${COLORS[i]}"></button>`).join('')}</div><button id="m-x">Close <small>とじる</small></button>`);$('m-x').onclick=closeModal;m.querySelectorAll('[data-c]').forEach(x=>x.onclick=()=>{opt.players[i].face=+x.dataset.c;closeModal();drawSetup()})}};
 $('p-add').onclick=()=>{opt.players.push({name:'',face:FACES.find(f=>!opt.players.some(p=>p.face===f))});drawSetup()};
 document.querySelectorAll('#setup .seg').forEach(s=>s.onclick=e=>{const b=e.target.closest('button');if(b){opt[s.dataset.opt]=b.dataset.v;drawSetup()}});
 $('reals').onclick=e=>{const b=e.target.closest('button');if(b){opt.real[b.dataset.r]=!opt.real[b.dataset.r];drawSetup()}};
@@ -44,8 +47,8 @@ $('setsel').onchange=e=>{opt.set=e.target.value;store.set('opt',opt)};
 
 function newGame(){const set=sets.find(s=>s.id===opt.set),ids=setIds(set);let pile=[];while(pile.length<56)pile=pile.concat(shuffle(ids));
   S={v:1,deck:opt.deck,diff:opt.diff,mode:opt.mode,ov:set?JSON.parse(JSON.stringify(set.ov)):{},pile,qd:shuffle([...Array(60).keys()]),g:0,turn:0,die:6,real:{...opt.real},down:{},act:null,over:false,
-    p:opt.players.map((p,i)=>({name:p.name.trim()||'Player '+(i+1),face:p.face,c:COLORS[i],pos:-1,sh:0,hand:[],done:[],xp:0,skip:false}))};
-  if(!real('cards'))for(const p of S.p)for(let k=0;k<3;k++)p.hand.push(S.pile.pop());undo=[];viewP=null;viewD=0;save();go('game');draw();if(SPEED)store.get('how')?turnHint():howTo(turnHint)}
+    p:opt.players.map((p,i)=>({name:p.name.trim()||'Player '+(i+1),face:p.face,c:COLORS[i],pos:-1,sh:opt.real.shards?0:START_SHARDS,hand:[],done:[],xp:0,skip:false}))};
+  if(!real('cards'))for(const p of S.p)for(let k=0;k<3;k++)p.hand.push(S.pile.pop());undo=[];viewP=null;viewD=0;save();go('game');draw();if(SPEED&&real('shards'))toast('Everyone, take 3 shards! みんな、かけらを3つずつ取(と)ろう！');if(SPEED)store.get('how')?turnHint():howTo(turnHint)}
 
 /* ── rules ── */
 const me=()=>S.p[S.turn],pts=p=>p.done.reduce((a,i)=>a+CARDS[i].p*5,p.xp||0),score=p=>pts(p)+p.sh;
@@ -119,7 +122,7 @@ new ResizeObserver(()=>{const w=$('bh').clientWidth;if(w)$('board').style.setPro
 addEventListener('resize',()=>{if(cineOn&&last&&!closing){full(0);cam(last[0],last[1],0)}});
 function full(ms){const b=$('board').style;b.transition=ms?`left ${ms}ms cubic-bezier(.45,.05,.25,1),top ${ms}ms cubic-bezier(.45,.05,.25,1),width ${ms}ms cubic-bezier(.45,.05,.25,1),height ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';b.left=b.top='0px';b.width=innerWidth+'px';b.height=innerHeight+'px'}
 /* k: how many times wider than the short side of the screen one space should look; ax, ay: where on the screen it sits */
-function cam(p,near,ms){last=[p,near];$('world').classList.toggle('near',near===true);if(p==='all'){const W=bw(),L=wide(),V=L?Math.min(innerWidth*.64,innerHeight*1.5)-16:innerWidth-8,k=V/W,w=$('world').style;w.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';w.transform=`translate(${L?(innerWidth*.64-V)/2+4:4}px,${L?(innerHeight-V/1.5)/2:Math.max(8,(innerHeight*.5-V/1.5)/2)}px) scale(${k})`;return}
+function cam(p,near,ms){last=[p,near];$('world').classList.toggle('near',near===true);if(near!==true)$('world').classList.remove('spot');if(p==='all'){const W=bw(),L=wide(),V=L?Math.min(innerWidth*.64,innerHeight*1.5)-16:innerWidth-8,k=V/W,w=$('world').style;w.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';w.transform=`translate(${L?(innerWidth*.64-V)/2+4:4}px,${L?(innerHeight-V/1.5)/2:Math.max(8,(innerHeight*.5-V/1.5)/2)}px) scale(${k})`;return}
   const [x,y]=spot(p),W=bw(),m=Math.min(innerWidth,innerHeight),s=m*(near?(wide()?.4:.34):.19)/(W*.078),ax=near?(wide()?.27:.5):.5,ay=near?(wide()?.5:.27):.46,w=$('world').style,B=W*s,H=B/1.5,L=wide();
   /* stay on the board: no empty space, except under the panel */
   const fit=(t,v,b,free,top=0)=>b<v-top?Math.max(top,(v-b)/2):Math.min(top,free?t:Math.max(v-b,t)),tx=fit(innerWidth*ax-x*B,innerWidth,B,near&&L),ty=fit(innerHeight*ay-y*B,innerHeight,H,near&&!L,near?0:Math.min(92,innerHeight*.17));
@@ -128,14 +131,14 @@ const follow=ms=>{if(cineOn)cam(me(),false,ms*SPEED)};
 async function cineIn(){if(cineOn||real('board'))return;cineOn=true;const r=$('bh').getBoundingClientRect(),b=$('board').style,c=$('cine');
   document.documentElement.classList.add('lock');c.hidden=false;c.append($('board'));b.transition='none';b.left=r.left+'px';b.top=r.top+'px';b.width=r.width+'px';b.height=r.height+'px';$('world').style.transition='none';$('world').style.transform='none';
   c.offsetWidth;c.classList.add('on');full(650*SPEED);cam(me(),false,650*SPEED);await wait(650*SPEED)}
-async function cineOut(){if(!cineOn||closing)return;closing=true;$('ring').hidden=true;const done=()=>{$('bh').append($('board'));$('board').removeAttribute('style');$('board').style.setProperty('--bw',bw()+'px');$('world').removeAttribute('style');$('world').classList.remove('near');$('cine').hidden=true;$('cine').classList.remove('on');document.documentElement.classList.remove('lock');cineOn=closing=false;last=null};
+async function cineOut(){if(!cineOn||closing)return;closing=true;$('world').classList.remove('spot');const done=()=>{$('ring').hidden=true;$('bh').append($('board'));$('board').removeAttribute('style');$('board').style.setProperty('--bw',bw()+'px');$('world').removeAttribute('style');$('world').classList.remove('near','spot');$('cine').hidden=true;$('cine').classList.remove('on');document.documentElement.classList.remove('lock');cineOn=closing=false;last=null};
   if(!SPEED||screen!=='game')return done();
   const r=$('bh').getBoundingClientRect(),b=$('board').style;b.transition='left .6s cubic-bezier(.45,.05,.25,1),top .6s cubic-bezier(.45,.05,.25,1),width .6s cubic-bezier(.45,.05,.25,1),height .6s cubic-bezier(.45,.05,.25,1)';b.left=r.left+'px';b.top=r.top+'px';b.width=r.width+'px';b.height=r.height+'px';
   $('world').style.transition='transform .6s cubic-bezier(.45,.05,.25,1)';$('world').style.transform='translate(0px,0px) scale(1)';$('cine').classList.remove('on');await wait(620);done()}
 function chip(n){const c=$('chip');c.hidden=n<0;if(n<0)return;$('chipt').innerHTML=n?`<b>${n}</b> to go! <small>あと${n}マス</small>`:`Stop! <small>とまった！</small>`}
 /* the counting quest needs the whole board in view */
 function countBoard(){const a=S.act,q=quest(),s=$('sheet');closeModal();s.style.setProperty('--b','#c83030');s.innerHTML=`<h2>${esc(q.cat)} <small>${ruby('ボードを数(かぞ)えよう！')}</small></h2><p class="en">${ruby(q.en)}</p><p class="jp">${ruby(q.jp)}</p><div class="btns">${btn('no','Skip','スキップ')}${btn('k','Did it!','できた！','green')}</div>`;s.classList.add('slim');
-  const show=()=>{if(S.act!==a||screen!=='game')return;$('ring').hidden=true;cam('all',0,600*SPEED);s.hidden=false};cineOn?show():cineIn().then(show);on('k',()=>doQuest(true));on('no',()=>doQuest(false))}
+  const show=()=>{if(S.act!==a||screen!=='game')return;cam('all',0,600*SPEED);s.hidden=false};cineOn?show():cineIn().then(show);on('k',()=>doQuest(true));on('no',()=>doQuest(false))}
 /* what kind of space is this, and what do I do here? */
 function space(){const a=S.act,p=me(),rs=real('shards'),T=PATH[p.pos]||[],B=a.k?BOSSES[a.k]:null,nm=esc(p.name);closeModal();
   const X={S:['img/tile-shard.png','Shard Space','かけらのマス',rs?'Take 1 crystal shard from the pile!':`${nm} gets 1 crystal shard!`,'クリスタルのかけらを1つもらおう！','Take it!','もらう','#7848a8'],
@@ -147,15 +150,17 @@ function space(){const a=S.act,p=me(),rs=real('shards'),T=PATH[p.pos]||[],B=a.k?
    goal:['img/tile-shard.png','GOAL!','ゴール！',`${nm} made it!`,'やったね！ ゴールしたよ！','Yay!','やったー！','#c9901c']};X.ER=X.E;
   const [im,en,jp,e2,j2,be,bj,c]=X[a.t],s=$('sheet');
   s.classList.remove('slim');s.style.setProperty('--b',c);s.innerHTML=`<img src="${im}" alt="" class="${a.t==='S'||a.t==='Q'?'mul':''}"><h2>${en} <small>${ruby(jp)}</small></h2><p class="en">${e2}</p><p class="jp">${ruby(j2)}</p><button id="z" class="big gold">${be}<small>${ruby(bj)}</small></button>`;
-  const show=()=>{if(S.act!==a||!a.z||screen!=='game')return;cam(p,true,600*SPEED);const r=$('ring');r.hidden=false;const [x,y]=spot(p);r.style.left=x*100+'%';r.style.top=y*150+'%';r.style.setProperty('--b',c);s.hidden=false};
+  const show=()=>{if(S.act!==a||!a.z||screen!=='game')return;cam(p,true,600*SPEED);const r=$('ring');r.hidden=false;const [x,y]=spot(p);r.style.left=x*100+'%';r.style.top=y*150+'%';r.style.setProperty('--b',c);r.offsetWidth;$('world').classList.add('spot');s.hidden=false};
   s.hidden=true;cineOn?show():cineIn().then(show);
-  $('z').onclick=()=>{if(busy)return;if(a.t==='S'){addSh(p,1);sfx.coin();return endTurn()}if(a.t==='Eno'||a.t==='free'||a.t==='goal')return endTurn();a.z=0;s.hidden=true;save();showAct()}}
+  $('z').onclick=()=>{if(busy)return;if(a.t==='S'){addSh(p,1);sfx.coin();return endTurn()}if(a.t==='Eno'||a.t==='free'||a.t==='goal')return endTurn();a.z=0;s.hidden=true;$('world').classList.remove('spot');save();showAct()}}
 function peek(i){if(S.act||busy)return;const b=modal('<div class="solo"></div><button id="m-x">Close <small>とじる</small></button>');b.querySelector('.solo').append(cardEl(i,S.ov[i],630));$('m-x').onclick=closeModal}
 const btn=(id,en,jp,cls='')=>`<button id="${id}" class="${cls}">${en} <small>${ruby(jp)}</small></button>`;
 const on=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{if(!busy)f()}};
 function cardPick(b,hand,ok,pick){const g=b.querySelector('.pick');hand.forEach((i,k)=>{const x=document.createElement('button');x.className='cb';x.disabled=!ok(i);x.append(cardEl(i,S.ov[i],420));x.onclick=()=>pick(k);g.append(x)})}
 const who=(ids)=>`<div class="who">${ids.map(i=>`<button data-w="${i}">${faceHtml(S.p[i])}${esc(S.p[i].name)}</button>`).join('')}</div>`;
 const onWho=(b,f)=>b.querySelectorAll('[data-w]').forEach(x=>x.onclick=()=>f(+x.dataset.w));
+/* the answer opens lower down: glide to it, so nobody has to scroll */
+function toAnswer(){const b=$('box'),a=b.querySelector('.ans');if(!a)return;a.classList.add('pop');requestAnimationFrame(()=>{const end=b.scrollHeight-b.clientHeight,top=a.offsetTop-b.offsetTop-14;b.scrollTo({top:Math.max(0,Math.min(end,a.offsetParent===b?a.offsetTop-14:top)),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})})}
 function showAct(){const a=S.act,p=me(),rs=real('shards');let b;$('sheet').hidden=true;if(a.z)return space();
 
   if(a.t==='L'){const nb=PATH.filter(t=>t[0]==='B'&&!S.down[t[3]])[0];b=modal(`<h2>${real('dice')?'':`You rolled ${S.die}! `}Where did you land? <small>${ruby('どのマスに止(と)まった？')}</small></h2><div class="land">${[['S','Shard','かけら','tile-shard'],['Q','Quest','クエスト','tile-quest'],['E','Encounter','であい','back']].map(x=>`<button data-l="${x[0]}"><img src="img/${x[3]}.${x[3]==='back'?'jpg':'png'}" alt="">${x[1]} <small>${x[2]}</small></button>`).join('')}${nb?`<button data-l="B"><img src="img/boss-${nb[3]}.png" alt="">${esc(BOSSES[nb[3]].name)} <small>ボス</small></button>`:''}<button data-l="X">Nothing <small>${ruby('倒(たお)したボス')}</small></button>${nb?'':'<button data-l="G">GOAL! <small>ゴール</small></button>'}</div>`);
@@ -170,14 +175,14 @@ function showAct(){const a=S.act,p=me(),rs=real('shards');let b;$('sheet').hidde
   if(a.t==='Q'){const q=quest(),auto=/Take \d|Draw 1|player on your left|Everyone loses|Skip your next|One more turn|Swap|anken|Play an/.test(q.en)||q.effectVal<0;
     modal(`<h2>${esc(q.cat)} <small>${ruby(CATJ[(/[A-Z][a-z]+/.exec(q.cat)||[''])[0]]||'')}</small></h2><div class="en">${ruby(q.en)}</div>${q.word?`<div class="word">${esc(q.word)}</div>`:''}<div class="jp">${ruby(q.jp)}</div>${q.answer&&a.r?`<div class="ans">${esc(q.answer)}</div>`:''}${q.effectVal>0?`<div class="pay">Gauge ゲージ +${q.effectVal}</div>`:''}
      <div class="btns">${q.answer&&!a.r?btn('an','Answer','こたえを見(み)る'):''}${q.word&&/^[A-Za-z]{2,}$/.test(q.word)?SPK(q.word.toLowerCase()):''}${auto?btn('k','OK','つぎへ','gold'):btn('no','Skip','スキップ')+btn('k','Did it!','できた！','green')}</div>`,{color:'#c83030'});
-    on('an',()=>{a.r=true;save();draw()});on('k',()=>doQuest(true));on('no',()=>doQuest(false))}
+    on('an',()=>{a.r=true;save();draw();sfx.coin();toAnswer()});on('k',()=>doQuest(true));on('no',()=>doQuest(false))}
   if(a.t==='Eno'){modal(`<h2>Not enough shards <small>${ruby('かけらが足(た)りない…')}</small></h2><div class="en">Collect more shards for next time!</div><div class="jp">${ruby('次(つぎ)までに、かけらを集(あつ)めよう！')}</div><div class="btns">${btn('k','OK','つぎへ','gold')}</div>`);on('k',endTurn)}
   if(a.t==='E'){b=modal(`<h2>Choose a card <small>${ruby('であいカードを1枚(まい)えらぼう')}</small></h2><div class="pay">${rs?`Can you pay the shards? ${ruby('かけらを払(はら)える？')}`:`${esc(p.name)} has ${p.sh} shard${p.sh===1?'':'s'}. かけら ${p.sh}つ`}</div><div class="pick"></div>${rs?btn('no',"I can't pay",'払(はら)えない'):''}`,{wide:true,color:'#c9901c'});cardPick(b,p.hand,i=>rs||CARDS[i].p<=p.sh,h=>set({t:'EC',h}));on('no',endTurn)}
   if(a.t==='EC'){const i=p.hand[a.h],c=Object.assign({},CARDS[i],S.ov[i]);b=modal(`<div class="solo"></div><div class="jp">${ruby('大(おお)きな声(こえ)で答(こた)えよう！')} Answer in English!</div>${rs?`<div class="pay">Pay ${c.p} shard${c.p>1?'s':''}. ${ruby(`かけらを${c.p}つ払(はら)おう`)}</div>`:''}<div class="btns">${btn('no','Back','もどる')}${SPK(c.q.replace(/\n/g,' '))}${btn('k','Did it!','できた！','green')}</div>`,{color:'#c9901c'});b.querySelector('.solo').append(cardEl(i,S.ov[i],700));on('no',()=>set({t:'E'}));on('k',payCard)}
   if(a.t==='B'){const B=BOSSES[a.k],c=B[S.diff][a.c],tr=c.type==='translate';
     modal(`<h2 style="color:${BCOL[a.k]}">${esc(B.name)} <small>${ruby('みんなで力(ちから)を合(あ)わせよう！')}</small></h2><img class="bossimg" src="img/boss-${a.k}.png" alt=""><div class="en">${ruby(c.en)}</div>${c.showMenu?'<img class="menuimg" src="img/boss-menu.png" alt="Menu">':''}<div class="jp">${ruby(c.jp)}</div>${tr&&a.r?`<div class="ans">${esc(/日本語→/.test(c.flag)?c.answerEn:c.answerJp.replace(/\([ぁ-ゖー]+\)/g,''))}</div>`:''}
      <div class="btns">${tr&&!a.r?btn('an','Answer','こたえを見(み)る'):''}${btn('no','Another one','ほかの問題(もんだい)')}${btn('k','Victory!','勝利(しょうり)！','gold')}</div>`,{color:BCOL[a.k]});
-    on('an',()=>{a.r=true;save();draw()});on('no',()=>{const n=B[S.diff].length;set({t:'B',k:a.k,c:(a.c+1+rnd(n-1))%n,r:false})});
+    on('an',()=>{a.r=true;save();draw();sfx.coin();toAnswer()});on('no',()=>{const n=B[S.diff].length;set({t:'B',k:a.k,c:(a.c+1+rnd(n-1))%n,r:false})});
     on('k',()=>{S.down[a.k]=true;addG(20);S.p.forEach(x=>addSh(x,1));sfx.win();toast('Gauge +20! Everyone gets 1 shard! みんな、かけらを1つもらおう！');endTurn()})}
   if(a.t==='J'){const q=quest();if(!a.all&&a.a===null){b=modal(`<h2>Janken! <small>じゃんけん！</small></h2><div class="en">${ruby(q.en.split('\n\n')[1])}</div><div class="jp">${ruby('だれとじゃんけんする？')} Who do you play with?</div>${who(others())}`,{color:'#c83030'});onWho(b,w=>set({...a,a:w}))}
     else{b=modal(`<h2>Rock, scissors, paper! <small>じゃんけん、ぽん！</small></h2><div class="en">Who won?</div><div class="jp">${ruby('だれが勝(か)った？')}</div>${who(a.all?S.p.map((_,i)=>i):[S.turn,a.a])}`,{color:'#c83030'});onWho(b,janken)}}
@@ -190,6 +195,7 @@ function showAct(){const a=S.act,p=me(),rs=real('shards');let b;$('sheet').hidde
 /* ── how to play ── */
 function howTo(then){const it=(im,en,jp,m)=>`<li><img src="img/${im}" alt="" ${m?'class="mul"':''}><div><b>${en}</b><span>${ruby(jp)}</span></div></li>`,st=(n,en,jp)=>`<li><i>${n}</i><div><b>${en}</b><span>${ruby(jp)}</span></div></li>`;
   modal(`<h2>How to play <small>あそびかた</small></h2><div class="goalbox"><b>Fill the World Recovery gauge to 100 together! The player with the most points wins.</b><span>${ruby('みんなで世界回復(せかいかいふく)ゲージを100にしよう！ ポイントがいちばん多(おお)い人(ひと)が勝(か)ち！')}</span></div>
+   <div class="startbox"><img src="img/tile-shard.png" alt="" class="mul"><div><b>Everyone starts with 3 crystal shards and 3 Encounter Cards.</b><span>${ruby('みんな、クリスタルのかけら3つと、であいカード3枚(まい)でスタート！')}</span></div></div>
    <ol class="how">${st(1,'Tap Roll! Your piece moves.','「Roll!」をタップすると、コマが進(すす)むよ。')}${st(2,'The board zooms in. See where you stopped!','ボードが大(おお)きくなるよ。どのマスに止(と)まったかな？')}${st(3,'Do the challenge in English.','英語(えいご)でチャレンジしよう。')}${st(4,'Then the next player rolls.','次(つぎ)の人(ひと)の番(ばん)だよ。')}</ol>
    <h3>Spaces <small>マスのしゅるい</small></h3><ul class="how two">${it('tile-shard.png','Shard: take 1 crystal shard.','かけらを1つもらう。',1)}${it('tile-quest.png','Quest: draw a card and do it!','カードを引(ひ)いてチャレンジ！',1)}${it('back.jpg','Encounter: pay shards, play a card, and answer the question!','かけらを払(はら)ってカードを出(だ)し、質問(しつもん)に答(こた)えよう！')}${it('boss-castle.png','Boss: stop here and work together!','ここでストップ！みんなで力(ちから)を合(あ)わせよう！')}</ul>
    <div class="btns"><button id="h-x" class="gold">Got it! <small>わかった！</small></button></div>`,{wide:true});$('h-x').onclick=()=>{store.set('how',1);closeModal();then&&then()}}

@@ -164,3 +164,12 @@ body.playing .hp-more{display:none}
 /* the main buttons of a pop-up always stay in view */
 #box:has(>.btns:last-child){padding-bottom:0}#box>.btns:last-child{position:sticky;bottom:0;background:var(--cream);padding:10px 0 16px;z-index:2}
 @media(max-width:560px),(max-height:560px){#box>.btns:last-child{gap:8px;padding:8px 0 12px}#box>.btns:last-child button{min-width:0;min-height:52px;font-size:17px;padding:6px 14px;flex:0 1 auto}#box>.btns:last-child .gold,#box>.btns:last-child .green{flex:1 1 auto}}
+
+/* zoomed in: everything goes dark except the space, the player's piece, and the panel */
+#ring{z-index:2;animation:none;opacity:1;border-color:#0000;outline-color:#fff0;transition:border-color .55s,outline-color .55s}#ring::before{content:"";position:absolute;inset:-.74cqw;border-radius:20%;box-shadow:0 0 0 130cqw #0b051800;transition:box-shadow .55s;pointer-events:none}
+#world.spot #ring{border-color:var(--b);outline-color:#fff}#world.spot #ring::before{box-shadow:0 0 0 130cqw #0b051880}
+#toks{position:static}#toks .tok{z-index:1}#toks .tok.me{z-index:3}
+.startbox{display:flex;align-items:center;gap:12px;background:var(--pale);border-radius:16px;padding:10px 14px;width:100%;text-align:left;font-size:18px;line-height:1.3}.startbox img{width:46px;flex:none}.startbox span span,.startbox>div>span{display:block;font:500 15px/1.85 "Zen Maru Gothic",sans-serif;color:var(--soft)}
+.ans.pop{animation:ans .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes ans{0%{transform:scale(.6);opacity:0;box-shadow:0 0 0 0 #f0c840}60%{box-shadow:0 0 0 9px #f0c84088}100%{transform:none;opacity:1;box-shadow:0 0 0 0 #f0c84000}}
+#box{position:relative}
+@media(max-height:370px){#sheet>img{display:none}#sheet .big{min-height:48px}#sheet{gap:3px;padding:8px 16px}}

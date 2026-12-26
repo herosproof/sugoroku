@@ -1511,8 +1511,8 @@ var paperMode=location.hash==='#paper';</script>
           <li>
             <div class="step-num" style="background:linear-gradient(135deg,var(--gold),#d97706);min-width:2rem;font-size:0.58rem;border-radius:10px;">START</div>
             <div class="step-text">
-              <div class="s-en">Each player draws <strong>3 Encounter Cards.</div>
-              <div class="s-jp">各プレイヤーはであいカードを3枚引きます。</div>
+              <div class="s-en">Each player takes <strong>3 Crystal Shards</strong> and draws <strong>3 Encounter Cards</strong>.</div>
+              <div class="s-jp">みんな、かけらを3つもらって、であいカードを3枚引こう。</div>
             </div>
           </li>
           <li>
@@ -2112,10 +2112,12 @@ const GAUGE_LEVELS = [
 /* only ask before leaving if a game has started */
 document.querySelectorAll('.way>img').forEach(i=>i.onclick=()=>i.parentNode.querySelector('.acts a').click());
 addEventListener('hashchange',()=>{const p=location.hash==='#paper';document.getElementById('app').classList.toggle('choosing',!p);scrollTo(0,0)});
-function leaveOk(){ return !(gauge || shards.some(Boolean)) || confirm('Leave this game? It will reset.\nこのゲームを終わりますか？リセットされます。'); }
+/* answers glide into view when they open */
+document.addEventListener('click',e=>{const b=e.target.closest('#answer-reveal button,[onclick*="toggleBossAnswer"]');if(!b)return;const box=b.closest('#answer-reveal')||document.getElementById('boss-answer-box');setTimeout(()=>box.scrollIntoView({block:'center',behavior:'smooth'}),60)},true);
+function leaveOk(){ return !(gauge || shards.some(n=>n!==3)) || confirm('Leave this game? It will reset.\nこのゲームを終わりますか？リセットされます。'); }
 let gauge       = 0;
 let playerCount = 4;
-let shards      = [0,0,0,0,0,0];
+let shards      = [3,3,3,3,3,3]; /* everyone starts with 3 */
 let questIndex  = 0;
 let questDeck   = [];
 let activeCard  = null;
@@ -2482,7 +2484,7 @@ function confirmGoHome(){
   }
 }
 function resetAll(){
-  gauge=0; shards=[0,0,0,0,0,0]; playerCount=4;
+  gauge=0; shards=[3,3,3,3,3,3]; playerCount=4;
   questIndex=0; questDeck=[]; activeDeck=null; activeCard=null;
   bossesDefeated={castle:false,forest:false,mountain:false,sky:false};
   activeBoss=null;
