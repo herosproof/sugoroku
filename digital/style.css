@@ -94,3 +94,6 @@ button.face:active{transform:scale(.95);box-shadow:none}
 @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3) rotate(0)}50%{opacity:.9;transform:scale(1) rotate(20deg)}}
 @media(prefers-reduced-motion:reduce){.starfield span{opacity:.6}}
 .homelink{color:#ede0f8;font-size:16px;padding:10px}
+/* upright screens: Roll stays at the bottom, always in reach */
+#hand{overflow-y:hidden}
+@media(max-width:820px),(orientation:portrait){#game{padding-bottom:96px;align-content:start}#panel{background:var(--cream)}#roll,#rnum{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:auto;z-index:6}#roll{box-shadow:0 4px 0 var(--gold2),0 0 18px #000a}#rnum{background:var(--cream);border-radius:18px;padding:8px;box-shadow:0 0 18px #000a}#rnum p{font-size:14px;margin:0 0 4px}#rnum div{grid-template-columns:repeat(6,1fr)}#rnum div button{min-height:50px;padding:0}#hand{padding-bottom:4px}}
