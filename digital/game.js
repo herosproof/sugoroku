@@ -1,4 +1,4 @@
-/* ── board: [type, x, y] in the 2352 x 1568 picture. S shard, Q quest, E encounter, B boss ── */
+/* ── board: [type, x, y] in a picture 2352 wide (the play area is 2352 x 1344). S shard, Q quest, E encounter, B boss ── */
 const PATH=[['S',162,918],['Q',147,719],['S',145,520],['E',143,322],['Q',144,125],['S',340,126],['E',536,127],['Q',732,127],['E',927,130],['Q',1122,130],['B',1363,150,'castle'],
 ['S',1624,127],['Q',1820,127],['E',2015,129],['Q',2210,131],['E',2218,337],['Q',2225,542],['S',2224,743],['Q',2228,945],['E',2200,1156],['S',1985,1224],['B',1745,1170,'forest'],
 ['Q',1510,1219],['E',1304,1224],['S',1101,1220],['Q',894,1221],['E',686,1220],['S',567,1023],['Q',513,825],['S',509,625],['Q',515,421],['E',721,415],['B',960,420,'mountain'],
@@ -97,10 +97,10 @@ function dieOn(g,n){g.clearRect(0,0,120,120);rr(g,6,6,108,108,24);g.fillStyle='#
 function tokens(){const at={};S.p.forEach((p,i)=>(at[p.pos]=at[p.pos]||[]).push(i));
   if($('toks').children.length!==S.p.length)$('toks').innerHTML=S.p.map(()=>'<span class="face tok"></span>').join('');
   S.p.forEach((p,i)=>{const [x,y]=p.pos<0?START:p.pos>=GOAL?END:PATH[p.pos].slice(1),a=at[p.pos],k=a.indexOf(i),n=a.length,r=n>1?(p.pos<0||p.pos>=GOAL?95:52):0,t=k/n*6.283-1.57,e=$('toks').children[i];
-    e.style.cssText=`${face(p.face)};--c:${p.c};left:${(x+r*Math.cos(t))/23.52}%;top:${(y+r*Math.sin(t))/15.68}%`;e.className='face tok'+(i===S.turn&&!S.over?' me':'')})}
+    e.style.cssText=`${face(p.face)};--c:${p.c};left:${(x+r*Math.cos(t))/23.52}%;top:${(y+r*Math.sin(t))/13.44}%`;e.className='face tok'+(i===S.turn&&!S.over?' me':'')})}
 let handKey='';
 function draw(){if(screen!=='game')return;const p=me();tokens();dieFace(S.die);
-  $('downs').innerHTML=PATH.filter(t=>t[0]==='B'&&S.down[t[3]]).map(t=>`<span class="down" style="left:${t[1]/23.52}%;top:${t[2]/15.68}%">Saved!</span>`).join('');
+  $('downs').innerHTML=PATH.filter(t=>t[0]==='B'&&S.down[t[3]]).map(t=>`<span class="down" style="left:${t[1]/23.52}%;top:${t[2]/13.44}%">Saved!</span>`).join('');
   $('gnum').textContent=S.g+' / 100';$('gbar').style.width=S.g+'%';
   $('now').style.setProperty('--c',p.c);$('now').innerHTML=`${faceHtml(p)}<div><small>${ruby('今(いま)のプレイヤー')}</small><b>${esc(p.name)}</b><span class="stat gs">${GEM}${p.sh}</span><span class="stat">${CUP}${pts(p)}</span></div>${real('cards')?'':`<button id="mycards">Cards<small>${ruby('手(て)ふだ')}</small></button>`}`;
   $('roll').disabled=busy||!!S.act||S.over;$('undo').disabled=busy||!undo.length;$('snd').innerHTML=(sound?'Sound on':'Sound off')+' <small>'+ruby(sound?'音(おと)あり':'音(おと)なし')+'</small>';
@@ -122,8 +122,8 @@ new ResizeObserver(()=>{const w=$('bh').clientWidth;if(w)$('board').style.setPro
 addEventListener('resize',()=>{if(cineOn&&last&&!closing){full(0);cam(last[0],last[1],0)}});
 function full(ms){const b=$('board').style;b.transition=ms?`left ${ms}ms cubic-bezier(.45,.05,.25,1),top ${ms}ms cubic-bezier(.45,.05,.25,1),width ${ms}ms cubic-bezier(.45,.05,.25,1),height ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';b.left=b.top='0px';b.width=innerWidth+'px';b.height=innerHeight+'px'}
 /* k: how many times wider than the short side of the screen one space should look; ax, ay: where on the screen it sits */
-function cam(p,near,ms){last=[p,near];$('world').classList.toggle('near',near===true);if(near!==true)$('world').classList.remove('spot');if(p==='all'){const W=bw(),L=wide(),V=L?Math.min(innerWidth*.64,innerHeight*1.5)-16:innerWidth-8,k=V/W,w=$('world').style;w.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';w.transform=`translate(${L?(innerWidth*.64-V)/2+4:4}px,${L?(innerHeight-V/1.5)/2:Math.max(8,(innerHeight*.5-V/1.5)/2)}px) scale(${k})`;return}
-  const [x,y]=spot(p),W=bw(),m=Math.min(innerWidth,innerHeight),s=m*(near?(wide()?.4:.34):.19)/(W*.078),ax=near?(wide()?.27:.5):.5,ay=near?(wide()?.5:.27):.46,w=$('world').style,B=W*s,H=B/1.5,L=wide();
+function cam(p,near,ms){last=[p,near];$('world').classList.toggle('near',near===true);if(near!==true)$('world').classList.remove('spot');if(p==='all'){const W=bw(),L=wide(),V=L?Math.min(innerWidth*.64,innerHeight*1.75)-16:innerWidth-8,k=V/W,w=$('world').style;w.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';w.transform=`translate(${L?(innerWidth*.64-V)/2+4:4}px,${L?(innerHeight-V/1.75)/2:Math.max(8,(innerHeight*.5-V/1.75)/2)}px) scale(${k})`;return}
+  const [x,y]=spot(p),W=bw(),m=Math.min(innerWidth,innerHeight),s=m*(near?(wide()?.4:.34):.19)/(W*.078),ax=near?(wide()?.27:.5):.5,ay=near?(wide()?.5:.27):.46,w=$('world').style,B=W*s,H=B/1.75,L=wide();
   /* stay on the board: no empty space, except under the panel */
   const fit=(t,v,b,free,top=0)=>b<v-top?Math.max(top,(v-b)/2):Math.min(top,free?t:Math.max(v-b,t)),tx=fit(innerWidth*ax-x*B,innerWidth,B,near&&L),ty=fit(innerHeight*ay-y*B,innerHeight,H,near&&!L,near?0:Math.min(92,innerHeight*.17));
   w.transition=ms?`transform ${ms}ms cubic-bezier(.45,.05,.25,1)`:'none';w.transform=`translate(${tx}px,${ty}px) scale(${s})`}
@@ -150,7 +150,7 @@ function space(){const a=S.act,p=me(),rs=real('shards'),T=PATH[p.pos]||[],B=a.k?
    goal:['img/tile-shard.png','GOAL!','ゴール！',`${nm} made it!`,'やったね！ ゴールしたよ！','Yay!','やったー！','#c9901c']};X.ER=X.E;
   const [im,en,jp,e2,j2,be,bj,c]=X[a.t],s=$('sheet');
   s.classList.remove('slim');s.style.setProperty('--b',c);s.innerHTML=`<img src="${im}" alt="" class="${a.t==='S'||a.t==='Q'?'mul':''}"><h2>${en} <small>${ruby(jp)}</small></h2><p class="en">${e2}</p><p class="jp">${ruby(j2)}</p><button id="z" class="big gold">${be}<small>${ruby(bj)}</small></button>`;
-  const show=()=>{if(S.act!==a||!a.z||screen!=='game')return;cam(p,true,600*SPEED);const r=$('ring');r.hidden=false;const [x,y]=spot(p);r.style.left=x*100+'%';r.style.top=y*150+'%';r.style.setProperty('--b',c);r.offsetWidth;$('world').classList.add('spot');s.hidden=false};
+  const show=()=>{if(S.act!==a||!a.z||screen!=='game')return;cam(p,true,600*SPEED);const r=$('ring');r.hidden=false;const [x,y]=spot(p);r.style.left=x*100+'%';r.style.top=y*175+'%';r.style.setProperty('--b',c);r.offsetWidth;$('world').classList.add('spot');s.hidden=false};
   s.hidden=true;cineOn?show():cineIn().then(show);
   $('z').onclick=()=>{if(busy)return;if(a.t==='S'){addSh(p,1);sfx.coin();return endTurn()}if(a.t==='Eno'||a.t==='free'||a.t==='goal')return endTurn();a.z=0;s.hidden=true;$('world').classList.remove('spot');save();showAct()}}
 function peek(i){if(S.act||busy)return;const b=modal('<div class="solo"></div><button id="m-x">Close <small>とじる</small></button>');b.querySelector('.solo').append(cardEl(i,S.ov[i],630));$('m-x').onclick=closeModal}

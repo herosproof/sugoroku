@@ -32,7 +32,7 @@ button.face:active{transform:scale(.95);box-shadow:none}
 
 #game{display:grid;grid-template-columns:minmax(0,1fr) 340px;height:100dvh}
 #stage{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px;container-type:size;overflow:hidden}
-#board{position:relative;flex:none;width:min(100cqw,(100cqh - 268px)*1.5);aspect-ratio:3/2;border-radius:12px;overflow:hidden}#board>img{width:100%;height:100%;display:block}
+#board{position:relative;flex:none;width:min(100cqw,(100cqh - 268px)*1.75);aspect-ratio:7/4;border-radius:12px;overflow:hidden}#board>img{width:100%;height:100%;display:block}
 .tok{position:absolute;width:6.4%;aspect-ratio:1;height:auto;transform:translate(-50%,-50%);transition:left .24s,top .24s;box-shadow:0 3px 8px #000a;border-width:3px;z-index:1}
 .tok.me{z-index:3;width:7.6%;box-shadow:0 0 0 3px #fff,0 0 18px 6px var(--gold)}
 .down{position:absolute;transform:translate(-50%,-50%) rotate(-9deg);background:var(--green);color:#fff;font-weight:700;font-size:clamp(9px,1.5cqw,18px);padding:.2em .6em;border-radius:99px;border:2px solid #fff}
@@ -114,9 +114,9 @@ a.back{width:auto;min-height:44px;font-size:17px;flex-direction:row;padding:9px 
 #box h3{font-size:19px}
 
 /* ── the board and its camera ── */
-#bh{position:relative;flex:none;width:min(100cqw,(100cqh - 208px)*1.5);aspect-ratio:3/2}
+#bh{position:relative;flex:none;width:min(100cqw,(100cqh - 208px)*1.75);aspect-ratio:7/4}
 #board{position:absolute;inset:0;width:auto;aspect-ratio:auto;overflow:hidden;border-radius:12px}
-#world{position:absolute;left:0;top:0;width:var(--bw,100%);aspect-ratio:3/2;transform-origin:0 0}#world>img{width:100%;height:100%;display:block}
+#world{position:absolute;left:0;top:0;width:var(--bw,100%);aspect-ratio:7/4;transform-origin:0 0}#world>img{width:100%;height:100%;display:block}
 #cine{position:fixed;inset:0;z-index:15;background:#120a2800;transition:background .6s;overflow:hidden}#cine.on{background:#120a28}
 #cine #board{inset:auto;border-radius:0;transition:none}
 .lock{overflow:hidden}
@@ -136,8 +136,8 @@ a.back{width:auto;min-height:44px;font-size:17px;flex-direction:row;padding:9px 
 @media(orientation:landscape){#game{grid-template-columns:minmax(0,1fr) clamp(250px,27vw,340px)}}
 /* phones held sideways: the board fills the height, and the cards open from a button */
 @media(orientation:landscape) and (max-height:560px){
- #game{grid-template-columns:min(calc((100dvh - 8px)*1.5),calc(100vw - 226px)) minmax(0,1fr);height:100dvh;min-height:0;padding:0;overflow:hidden}
- #stage{container-type:size;padding:4px;justify-content:center}#stage #bh{width:min(100cqw,150cqh)}#tray{display:none}#game.np{grid-template-columns:minmax(0,520px)!important;justify-content:center}
+ #game{grid-template-columns:min(calc((100dvh - 8px)*1.75),calc(100vw - 226px)) minmax(0,1fr);height:100dvh;min-height:0;padding:0;overflow:hidden}
+ #stage{container-type:size;padding:4px;justify-content:center}#stage #bh{width:min(100cqw,175cqh)}#tray{display:none}#game.np{grid-template-columns:minmax(0,520px)!important;justify-content:center}
  #panel{padding:6px 8px;gap:6px;overflow-y:auto}.gl b{font-size:14px}.gl small{display:none}#gnum{font-size:18px}.gt{height:9px}
  #now{padding:4px 8px;gap:8px;border-radius:12px}#now .face{width:38px;height:38px}#now b{font-size:16px}#now>div>small{display:none}#now .stat{font-size:14px;margin-right:4px}#now .stat img,#now .stat svg{height:15px}
  #mycards{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:15px;padding:4px 10px;min-height:44px}
@@ -173,3 +173,5 @@ body.playing .hp-more{display:none}
 .ans.pop{animation:ans .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes ans{0%{transform:scale(.6);opacity:0;box-shadow:0 0 0 0 #f0c840}60%{box-shadow:0 0 0 9px #f0c84088}100%{transform:none;opacity:1;box-shadow:0 0 0 0 #f0c84000}}
 #box{position:relative}
 @media(max-height:370px){#sheet>img{display:none}#sheet .big{min-height:48px}#sheet{gap:3px;padding:8px 16px}}
+@media(orientation:landscape) and (max-height:560px){#roll{gap:8px;padding:6px 8px}#roll small{font-size:12px;white-space:nowrap}}
+#sheet.slim .btns small{display:block;white-space:nowrap}
