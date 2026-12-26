@@ -17,7 +17,7 @@ const hasGame=()=>!!(S&&S.v===1&&!S.over);
 const save=()=>store.set('game',S);
 const real=k=>!!(S.real&&S.real[k]); /* is this part on the table instead of the screen? */
 let viewP=null,viewD=0; /* whose cards the tray shows, and hand or helped */
-function face(i){if(HEROES[i])return `background-image:url(img/${HEROES[i][0]}.jpg);background-size:cover;background-position:center`;const [mx,my]=CARDS[i].m,b=.46,w=1/b,cx=mx+.05,cy=(my/81.6-.075),h=b*425/680;return `background-image:url(${cardImg(i)});background-size:${w*100}% auto;background-position:${Math.max(0,Math.min(1,(cx-b/2)/(1-b)))*100}% ${Math.max(0,Math.min(1,(cy-h/2)/(1-h)))*100}%`}
+function face(i){if(HEROES[i])return `background-image:url(img/${HEROES[i][0]}.jpg?v=2);background-size:cover;background-position:center`;const [mx,my]=CARDS[i].m,b=.46,w=1/b,cx=mx+.05,cy=(my/81.6-.075),h=b*425/680;return `background-image:url(${cardImg(i)});background-size:${w*100}% auto;background-position:${Math.max(0,Math.min(1,(cx-b/2)/(1-b)))*100}% ${Math.max(0,Math.min(1,(cy-h/2)/(1-h)))*100}%`}
 const faceHtml=p=>`<span class="face" style="${face(p.face)};--c:${p.c}"></span>`;
 const GEM='<img src="img/tile-shard.png" alt="shards">',CUP='<svg viewBox="0 0 24 24" role="img" aria-label="points"><path d="M6 2h12v7a6 6 0 0 1-12 0Z" fill="#f2b51d" stroke="#8a5a00" stroke-width="1.3"/><path d="M6 4H2.5c0 4 1.5 6 4 6.3M18 4h3.5c0 4-1.5 6-4 6.3" fill="none" stroke="#8a5a00" stroke-width="1.5"/><path d="M10.5 15h3v4h-3zM7 19h10v3H7z" fill="#c98a0c"/></svg>';
 
