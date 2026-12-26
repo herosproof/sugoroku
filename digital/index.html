@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero's Proof Sugoroku</title>
+<meta name="description" content="Hero's Proof Sugoroku: play the board game on one tablet, or make your own Encounter Cards.">
+<link rel="icon" href="/favicon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="starfield" id="stars" aria-hidden="true"></div>
+
+<main id="home" class="screen">
+  <img class="logo" src="img/logo.png" alt="Hero's Proof 勇者の証">
+  <h1>Sugoroku<small>すごろく</small></h1>
+  <div class="menu">
+    <button class="big gold" id="b-cont" hidden>Continue<small>つづきから</small></button>
+    <button class="big gold" id="b-new">Digital board<small>デジタルであそぶ</small></button>
+    <a class="big" href="../">Paper board<small>紙(かみ)のボードであそぶ</small></a>
+    <button class="big" id="b-make">Card maker<small>カードを作(つく)る</small></button>
+  </div>
+  <a class="homelink" href="/">Hero's Proof Home ホーム</a>
+</main>
+
+<main id="setup" class="screen" hidden>
+  <div class="sheet">
+    <header><button class="back" data-go="home">← Back</button><h2>New game<small>ゲームのじゅんび</small></h2></header>
+    <section><h3>Players <small>プレイヤー</small></h3><div id="plist"></div>
+      <div class="row"><button id="p-add">＋ Add a player</button><span class="tip">Nicknames only, please! ニックネームでね。</span></div></section>
+    <section class="opts">
+      <div><h3>Quest cards <small>クエスト</small></h3><div class="seg" data-opt="deck"><button data-v="easy">Easy<small>かんたん</small></button><button data-v="hard">Hard<small>むずかしい</small></button></div></div>
+      <div><h3>Bosses <small>ボス</small></h3><div class="seg" data-opt="diff"><button data-v="easy">Easy</button><button data-v="normal">Normal</button><button data-v="hard">Hard</button></div></div>
+      <div><h3>Game length <small>長(なが)さ</small></h3><div class="seg" data-opt="mode"><button data-v="short">Short<small>ゲージ100で終(お)わり</small></button><button data-v="long">Long<small>全員(ぜんいん)ゴールまで</small></button></div></div>
+      <div><h3><label for="setsel">Encounter Cards</label> <small>であいカード</small></h3><select id="setsel"></select></div>
+    </section>
+    <section><h3>Play with real things? <small>本物(ほんもの)を使(つか)う？</small></h3><p class="tip">Turn on anything you want off the screen and on the table.</p>
+      <div class="reals" id="reals"><button data-r="board">Board<small>ボード</small></button><button data-r="dice">Dice<small>サイコロ</small></button><button data-r="cards">Encounter Cards<small>であいカード</small></button><button data-r="shards">Shards<small>かけら</small></button></div></section>
+    <button class="big gold" id="b-start">Start!<small>スタート！</small></button>
+  </div>
+</main>
+
+<main id="game" hidden>
+  <div id="stage"><div id="board"><img src="img/board.jpg" alt="Game board"><div id="downs"></div><div id="toks"></div></div>
+    <div id="tray"><div id="th"><b id="tname"></b><div class="seg" id="tseg"><button data-v="0">Hand<small>手(て)ふだ</small></button><button data-v="1">Helped<small>助(たす)けた</small></button></div></div><div id="hand"></div></div></div>
+  <aside id="panel">
+    <div class="gauge"><div class="gl"><b>World Recovery <small>世界回復(せかいかいふく)</small></b><span id="gnum">0</span></div><div class="gt"><i id="gbar"></i></div></div>
+    <div id="now"></div>
+    <button id="roll" class="big gold"><canvas id="die" width="120" height="120" aria-hidden="true"></canvas><span>Roll!<small>サイコロをふろう</small></span></button>
+    <div id="rnum"></div>
+    <div id="plrs"></div>
+    <div class="tools"><button id="undo">Undo <small>もどす</small></button><button id="snd"></button><button id="endb">End <small>おわる</small></button><button id="quit">Home</button></div>
+  </aside>
+</main>
+
+<main id="maker" class="screen" hidden>
+  <div class="sheet wide">
+    <header><button class="back" data-go="home">← Back</button><h2>Card maker<small>カードメーカー</small></h2></header>
+    <p class="lead">Tap a card to change its question and answer hint. <span id="mk-jp">カードをタップして、質問(しつもん)と答(こた)えのヒントを変(か)えよう！</span></p>
+    <div class="bar"><label>My set <select id="mk-set"></select></label><button id="mk-new">＋ New set</button><label>Name <input id="mk-name" maxlength="30"></label><button id="mk-del">Delete set</button></div>
+    <div class="bar"><div class="seg" id="mk-filter"><button data-v="all">All 56</button><button data-v="on">In my set</button><button data-v="ch">Changed</button></div><span id="mk-count"></span></div>
+    <div id="mk-grid"></div>
+    <footer class="bar sticky"><button class="gold" id="mk-play">Play with this set</button><button class="gold" id="mk-pdf">Print (PDF)</button><label class="ck"><input type="checkbox" id="mk-backs" checked> with card backs</label><button id="mk-save">Share as a file</button><button id="mk-load">Open a file</button><input type="file" id="mk-file" accept=".json,application/json" hidden></footer>
+  </div>
+</main>
+
+<div id="modal" hidden><div id="box" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="data.js"></script>
+<script src="card.js"></script>
+<script src="pdf.js"></script>
+<script src="maker.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

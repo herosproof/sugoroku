@@ -152,6 +152,11 @@ body {
 /* ═══════════════════════════════════════
    TABS
 ═══════════════════════════════════════ */
+/* ── Links to the digital board and card maker ── */
+.more-links { display: flex; gap: 10px; padding: 10px 14px 12px; background: #150d28; }
+.more-links a { flex: 1; display: block; padding: 9px 8px; border-radius: 14px; text-align: center; text-decoration: none; font-weight: 700; font-size: 0.92rem; line-height: 1.25; color: #2a1845; background: linear-gradient(135deg,#ede0f8,#d8c8f0); border: 2px solid #9060c0; box-shadow: 0 3px 0 #6840a0; }
+.more-links a.gold { color: #5c2810; background: linear-gradient(135deg,#f8f0c0,#f0d060); border-color: #c9a030; box-shadow: 0 3px 0 #a07820; }
+.more-links .jp { display: block; font-size: 0.72rem; font-family: 'Zen Maru Gothic','Kosugi Maru',sans-serif; }
 .tabs {
   display: flex;
   background: rgba(20,12,40,0.97);
@@ -1224,6 +1229,12 @@ html{touch-action:manipulation;}
     <div class="header-sub">Game Companion App · ゲームサポートアプリ</div>
   </a>
 
+  <!-- DIGITAL BOARD + CARD MAKER -->
+  <nav class="more-links" aria-label="More ways to play">
+    <a class="gold" href="digital/" onclick="return leaveOk()">🎲 Digital board<span class="jp">デジタルであそぶ</span></a>
+    <a href="digital/#cards" onclick="return leaveOk()">🃏 Card maker<span class="jp">カードメーカー</span></a>
+  </nav>
+
   <!-- TABS -->
   <div class="tabs">
     <button class="tab active" id="tab-gauge" onclick="showTab('gauge')">
@@ -2044,6 +2055,8 @@ const GAUGE_LEVELS = [
 /* ═══════════════════════════════════════
    STATE
 ═══════════════════════════════════════ */
+/* only ask before leaving if a game has started */
+function leaveOk(){ return !(gauge || shards.some(Boolean)) || confirm('Leave this game? It will reset.\nこのゲームを終わりますか？リセットされます。'); }
 let gauge       = 0;
 let playerCount = 4;
 let shards      = [0,0,0,0,0,0];
