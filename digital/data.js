@@ -32,7 +32,7 @@ const CARDS=[
 {"n": "Ghost", "jn": "おばけ", "q": "What color\ndo you like?", "j": "好きな色は\n何ですか？", "h": "I like...", "p": 1, "m": [0.393, 27.2]},
 {"n": "Mason", "jn": "いしく", "q": "What is\n10月\nin English?", "j": "「10月」は\n英語で何？", "h": "It's...", "p": 1, "m": [0.504, 36.2]},
 {"n": "Goat Herder", "jn": "やぎかい", "q": "What animal\ndo you like?", "j": "好きな動物は\n何ですか？", "h": "I like...", "p": 1, "m": [0.415, 33.8]},
-{"n": "Mountain Innkeeper", "jn": "やまやどのしゅじん", "q": "What fruit\ndo you like?", "j": "好きなくだものは\n何ですか？", "h": "I like...", "p": 1, "m": [0.49, 39.4]},
+{"n": "Mountain Innkeeper", "jn": "やまやどのしゅじん", "q": "What fruit\ndo you like?", "j": "好きなくだものは\n何ですか？", "h": "I like...", "p": 1, "m": [0.53, 32.6]},
 {"n": "Potter", "jn": "とうげいか", "q": "What is\nねむい\nin English?", "j": "「ねむい」は\n英語で何？", "h": "It's...", "p": 1, "m": [0.507, 29]},
 {"n": "Scarecrow", "jn": "かかし", "q": "What ramen\ndo you like?", "j": "好きなラーメンは\n何ですか？", "h": "I like...", "p": 1, "m": [0.386, 29.4]},
 {"n": "Woodcutter", "jn": "木こり", "q": "Do you like\ntable tennis?", "j": "たっきゅうは\n好きですか？", "h": "Yes, I do! / No, I don't!", "p": 1, "m": [0.423, 29.6]},
